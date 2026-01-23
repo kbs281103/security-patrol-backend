@@ -2,6 +2,7 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from datetime import timedelta
+from datetime import datetime
 from typing import List, Optional
 from pydantic import BaseModel
 from math import radians, cos, sin, asin, sqrt
@@ -288,7 +289,7 @@ def create_patrol(patrol: PatrolCreate, db: Session = Depends(get_db), current_u
     db_patrol = models.Patrol(
         user_id=current_user.id,
         object_id=patrol.object_id,
-        start_time=patrol.start_time,
+        start_time=datetime.utcnow().isoformat(),
         start_latitude=patrol.start_latitude,
         start_longitude=patrol.start_longitude,
         notes=patrol.notes,
