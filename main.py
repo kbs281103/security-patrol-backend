@@ -89,7 +89,6 @@ class CheckpointResponse(BaseModel):
 
 class PatrolCreate(BaseModel):
     object_id: int
-    start_time: str
     start_latitude: Optional[float] = None
     start_longitude: Optional[float] = None
     notes: str = ""
