@@ -202,7 +202,7 @@ async def register(user: UserCreate, db: Session = Depends(get_db)):
     new_user = models.User(
         username=user.username,
         email=user.email,
-        hashed_password=hashed_password,
+        password_hash=hashed_password,
         full_name=user.full_name,
         role=user.role
     )
