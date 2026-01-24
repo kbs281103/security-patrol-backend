@@ -236,6 +236,26 @@ async def get_object(object_id: int, current_user: models.User = Depends(get_cur
         raise HTTPException(status_code=404, detail="Object not found")
     return obj
 
+# DELETE - новий, додати після GET
+@app.delete("/objects/{object_id}")
+async def delete_object(
+    object_id: int,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    obj = db.query(models.SecurityObject).filter(models.SecurityObject.id == object_id).first()
+    if not obj:
+        raise HTTPException(status_code=404, detail="Object not found")
+    
+    # Видалити всі геомітки цього об'єкта
+    db.query(models.Checkpoint).filter(models.Checkpoint.object_id == object_id).delete()
+    
+    # Видалити об'єкт
+    db.delete(obj)
+    db.commit()
+    
+    return {"message": f"Object {obj.name} deleted successfully"}
+
 # Checkpoints endpoints
 @app.get("/checkpoints", response_model=List[Checkpoint])
 async def get_checkpoints(object_id: int, current_user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
