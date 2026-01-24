@@ -141,10 +141,10 @@ class CheckpointVisit(BaseModel):
     id: int
     patrol_id: int
     checkpoint_id: int
-    visit_time: str
-    latitude: float
-    longitude: float
-    distance: float
+    visited_at: str
+    actual_latitude: float
+    actual_longitude: float
+    distance_meters: float
     is_valid: bool
 
     class Config:
@@ -333,7 +333,7 @@ async def upload_gps_track(
         raise HTTPException(status_code=404, detail="Patrol not found")
     
     for point in points:
-        gps_point = models.GPSTrack(
+        gps_point = models.GPSPoint(
             patrol_id=patrol_id,
             latitude=point.latitude,
             longitude=point.longitude,
@@ -347,12 +347,12 @@ async def upload_gps_track(
 
 @app.get("/patrols/{patrol_id}/gps-track", response_model=List[GPSPoint])
 async def get_gps_track(patrol_id: int, current_user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    points = db.query(models.GPSTrack).filter(models.GPSTrack.patrol_id == patrol_id).all()
+    points = db.query(models.GPSPoint).filter(models.GPSPoint.patrol_id == patrol_id).all()
     return points
 
 @app.get("/patrols/{patrol_id}/live-position")
 async def get_live_position(patrol_id: int, current_user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    point = db.query(models.GPSTrack).filter(models.GPSTrack.patrol_id == patrol_id).order_by(models.GPSTrack.timestamp.desc()).first()
+    point = db.query(models.GPSPoint).filter(models.GPSPoint.patrol_id == patrol_id).order_by(models.GPSPoint.timestamp.desc()).first()
     
     if not point:
         return None
@@ -376,7 +376,7 @@ async def get_live_position_detailed(
     
     user = db.query(models.User).filter(models.User.id == patrol.user_id).first()
     
-    gps = db.query(models.GPSTrack).filter(models.GPSTrack.patrol_id == patrol_id).order_by(models.GPSTrack.timestamp.desc()).first()
+    gps = db.query(models.GPSPoint).filter(models.GPSPoint.patrol_id == patrol_id).order_by(models.GPSPoint.timestamp.desc()).first()
     
     if not gps:
         return None
@@ -423,10 +423,10 @@ async def visit_checkpoint(
     new_visit = models.CheckpointVisit(
         patrol_id=patrol_id,
         checkpoint_id=visit.checkpoint_id,
-        visit_time=datetime.utcnow().isoformat(),
-        latitude=visit.latitude,
-        longitude=visit.longitude,
-        distance=distance,
+        visited_at=datetime.utcnow().isoformat(),
+        actual_latitude=visit.latitude,
+        actual_longitude=visit.longitude,
+        distance_meters=distance,
         is_valid=is_valid
     )
     db.add(new_visit)
